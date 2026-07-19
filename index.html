@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Genius Academy and Hostel Sehore</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+
+    <!-- Tailwind Config for Light Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { lightBg: '#f8fafc', cardBg: '#ffffff', brandOrange: '#ea580c' },
+                    animation: { 'marquee': 'marquee 25s linear infinite' },
+                    keyframes: { marquee: { '0%': { transform: 'translateX(100%)' }, '100%': { transform: 'translateX(-100%)' } } }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ea580c; }
+        body { background-color: #f8fafc; color: #0f172a; font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(226, 232, 240, 0.8); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+        .glass-hover:hover { border-color: #ea580c; box-shadow: 0 10px 15px -3px rgba(234, 88, 12, 0.1); transform: scale(1.02); }
+        .fade-in-up { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .fade-in-up.visible { opacity: 1; transform: translateY(0); }
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s ease-in-out; z-index: 0; }
+        .slide.active { opacity: 1; z-index: 10; }
+        /* Modal for Admission steps */
+        .step-modal-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out, padding 0.4s ease-out; opacity: 0; }
+        .step-modal-content.open { max-height: 200px; padding-top: 1rem; opacity: 1; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Top Notice Bar -->
+    <div class="w-full bg-gradient-to-r from-orange-600 to-orange-500 text-white py-2 overflow-hidden whitespace-nowrap relative z-50 shadow-md">
+        <div class="inline-block animate-marquee whitespace-nowrap text-sm font-semibold tracking-wide">
+            Admissions Open for Session 2025-26 &nbsp;|&nbsp; Class 1 to 10 &nbsp;|&nbsp; Excellent Board Results &nbsp;|&nbsp; Hostel Facilities Available
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="fixed top-12 left-0 right-0 z-50 px-4 md:px-8 mt-2 transition-all">
+        <div class="max-w-7xl mx-auto glass rounded-full px-6 py-3 flex justify-between items-center shadow-lg">
+            <a href="#" class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white font-bold text-xl shadow-md">G</div>
+                <span class="font-bold text-lg hidden sm:block tracking-tight text-slate-800">Genius Academy</span>
+            </a>
+            <div class="hidden lg:flex items-center gap-8 text-sm font-semibold text-slate-600">
+                <a href="#about" class="hover:text-brandOrange transition-colors">About</a>
+                <a href="#admission" class="hover:text-brandOrange transition-colors">Admission</a>
+                <a href="#facilities" class="hover:text-brandOrange transition-colors">Facilities</a>
+                <a href="#gallery" class="hover:text-brandOrange transition-colors">Gallery</a>
+                <a href="#recruitment" class="hover:text-brandOrange transition-colors">Recruitment</a>
+                <a href="#parents" class="hover:text-brandOrange transition-colors">Parents</a>
+            </div>
+            <div class="hidden lg:flex items-center gap-4">
+                <a href="/admin" class="text-sm font-semibold text-slate-500 hover:text-brandOrange transition-colors">Admin Login</a>
+                <a href="#contact" class="bg-brandOrange hover:bg-orange-600 text-white px-6 py-2 rounded-full font-medium transition-all shadow-md">Contact Us</a>
+            </div>
+            <button id="mobileMenuBtn" class="lg:hidden text-slate-600 hover:text-brandOrange transition-colors">
+                <span class="iconify" data-icon="heroicons:bars-3-20-solid" data-width="28"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Slide-in Panel -->
+    <div id="mobileMenuOverlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[60] hidden opacity-0 transition-opacity duration-300"></div>
+    <div id="mobileMenuPanel" class="fixed top-0 right-0 bottom-0 w-64 bg-white border-l border-slate-200 z-[70] transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <div class="p-6 flex justify-end">
+            <button id="closeMobileMenuBtn" class="text-slate-400 hover:text-slate-800"><span class="iconify" data-icon="heroicons:x-mark-20-solid" data-width="28"></span></button>
+        </div>
+        <div class="flex flex-col gap-6 px-8 text-lg font-semibold text-slate-600">
+            <a href="#about" class="mobile-link hover:text-brandOrange">About</a>
+            <a href="#admission" class="mobile-link hover:text-brandOrange">Admission</a>
+            <a href="#facilities" class="mobile-link hover:text-brandOrange">Facilities</a>
+            <a href="#gallery" class="mobile-link hover:text-brandOrange">Gallery</a>
+            <a href="#recruitment" class="mobile-link hover:text-brandOrange">Recruitment</a>
+            <a href="#parents" class="mobile-link hover:text-brandOrange">Parents</a>
+            <div class="border-t border-slate-100 pt-4 mt-2 flex flex-col gap-4">
+                <a href="/admin" class="mobile-link text-slate-500 hover:text-brandOrange text-center">Admin Login</a>
+                <a href="#contact" class="mobile-link text-center bg-brandOrange text-white py-3 rounded-full shadow-md">Contact Us</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Slider Section -->
+    <section class="relative h-screen min-h-[600px] w-full" id="hero">
+        <div id="slider" class="relative w-full h-full overflow-hidden">
+            <div class="slide active">
+                <img src="images/media__1784448127015.png" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/50 to-transparent flex flex-col justify-end items-center pb-40 text-center px-4">
+                    <h2 class="text-4xl md:text-6xl font-bold text-white mb-4 drop-shadow-lg">Where Every Child is a <span class="text-brandOrange">Genius</span></h2>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-0 left-0 w-full z-[35] translate-y-1/2 px-4 flex justify-center pointer-events-none">
+            <div class="glass max-w-4xl w-full p-6 md:p-8 rounded-3xl text-center shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 border-slate-200 pointer-events-auto">
+                <div class="text-left">
+                    <h1 class="text-2xl md:text-3xl font-bold text-slate-800 mb-2">The Genius Academy & Hostel</h1>
+                    <p class="text-slate-500 font-medium text-sm md:text-base">Co-educational English Medium School • Class 1 to 10</p>
+                </div>
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <a href="#admission" class="bg-brandOrange hover:bg-orange-600 text-white px-6 py-3 rounded-full font-semibold transition-all shadow-md whitespace-nowrap">Apply for Admission</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Spacing -->
+    <div class="h-48 md:h-24"></div>
+
+    <!-- Counters Section -->
+    <section class="py-16 px-4 max-w-7xl mx-auto">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="glass rounded-2xl p-6 text-center fade-in-up">
+                <div class="text-4xl md:text-5xl font-extrabold text-brandOrange mb-2 counter" data-target="500">0</div>
+                <div class="text-slate-500 font-bold uppercase tracking-wider text-sm">Students</div>
+            </div>
+            <div class="glass rounded-2xl p-6 text-center fade-in-up" style="transition-delay: 100ms;">
+                <div class="text-4xl md:text-5xl font-extrabold text-brandOrange mb-2 counter" data-target="12">0</div>
+                <div class="text-slate-500 font-bold uppercase tracking-wider text-sm">Teachers</div>
+            </div>
+            <div class="glass rounded-2xl p-6 text-center fade-in-up" style="transition-delay: 200ms;">
+                <div class="text-4xl md:text-5xl font-extrabold text-brandOrange mb-2"><span class="counter" data-target="95">0</span>%</div>
+                <div class="text-slate-500 font-bold uppercase tracking-wider text-sm">Pass Rate</div>
+            </div>
+            <div class="glass rounded-2xl p-6 text-center fade-in-up" style="transition-delay: 300ms;">
+                <div class="text-4xl md:text-5xl font-extrabold text-brandOrange mb-2 counter" data-target="4">0</div>
+                <div class="text-slate-500 font-bold uppercase tracking-wider text-sm">Years</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shortened About Section -->
+    <section id="about" class="py-16 px-4 max-w-4xl mx-auto relative text-center">
+        <div class="fade-in-up">
+            <span class="bg-orange-100 text-brandOrange border border-orange-200 px-4 py-1.5 rounded-full text-sm font-bold tracking-wide uppercase mb-4 inline-block">About Us</span>
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">Shaping Bright Futures</h2>
+            <p class="text-slate-600 text-lg leading-relaxed font-medium bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                The Genius Academy provides high-quality education and a disciplined environment to help students excel in their academics and life. With modern facilities and dedicated teachers, we prepare every child for a bright and successful future.
+            </p>
+        </div>
+    </section>
+
+    <!-- Admission Section -->
+    <section id="admission" class="py-20 px-4 bg-white border-y border-slate-100 relative overflow-hidden">
+        <div class="absolute top-1/2 left-0 w-96 h-96 bg-orange-50 rounded-full blur-[100px] -translate-y-1/2 -z-10"></div>
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col items-center mb-16 fade-in-up">
+                <span class="bg-orange-100 text-brandOrange border border-orange-200 px-4 py-1.5 rounded-full text-sm font-bold tracking-wide uppercase mb-4">Admissions</span>
+                <h2 class="text-3xl md:text-5xl font-bold text-slate-800 text-center">Admission Open 2025-26</h2>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-16 items-start">
+                <!-- Interactive Process -->
+                <div class="fade-in-up">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-8">Click steps for details</h3>
+                    <div class="space-y-4">
+                        
+                        <!-- Step 1 -->
+                        <div class="glass rounded-xl overflow-hidden bg-white cursor-pointer admission-step group border border-slate-200" onclick="toggleStep(this)">
+                            <div class="flex items-center p-4">
+                                <div class="w-10 h-10 rounded-full bg-orange-100 text-brandOrange font-bold flex items-center justify-center mr-4 group-hover:bg-brandOrange group-hover:text-white transition-colors">1</div>
+                                <h4 class="text-lg font-bold text-slate-800 flex-1">Collect Form</h4>
+                                <span class="iconify text-brandOrange transition-transform duration-300 step-icon" data-icon="heroicons:chevron-down" data-width="20"></span>
+                            </div>
+                            <div class="step-modal-content bg-slate-50 px-4 pb-4 border-t border-slate-100">
+                                <p class="text-slate-600 font-medium text-sm">You can download the admission form online or collect it directly from the school reception desk between 9:00 AM and 2:00 PM.</p>
+                                <button class="mt-3 bg-brandOrange text-white px-4 py-1.5 rounded-lg text-sm font-bold shadow hover:bg-orange-600 transition-colors">Download PDF</button>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="glass rounded-xl overflow-hidden bg-white cursor-pointer admission-step group border border-slate-200" onclick="toggleStep(this)">
+                            <div class="flex items-center p-4">
+                                <div class="w-10 h-10 rounded-full bg-orange-100 text-brandOrange font-bold flex items-center justify-center mr-4 group-hover:bg-brandOrange group-hover:text-white transition-colors">2</div>
+                                <h4 class="text-lg font-bold text-slate-800 flex-1">Submit Documents</h4>
+                                <span class="iconify text-brandOrange transition-transform duration-300 step-icon" data-icon="heroicons:chevron-down" data-width="20"></span>
+                            </div>
+                            <div class="step-modal-content bg-slate-50 px-4 pb-4 border-t border-slate-100">
+                                <ul class="list-disc pl-5 text-slate-600 font-medium text-sm space-y-1">
+                                    <li>Student's Aadhar Card</li>
+                                    <li>Birth Certificate</li>
+                                    <li>Previous Year Marksheet (if applicable)</li>
+                                    <li>4 Passport size photographs</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="glass rounded-xl overflow-hidden bg-white cursor-pointer admission-step group border border-slate-200" onclick="toggleStep(this)">
+                            <div class="flex items-center p-4">
+                                <div class="w-10 h-10 rounded-full bg-orange-100 text-brandOrange font-bold flex items-center justify-center mr-4 group-hover:bg-brandOrange group-hover:text-white transition-colors">3</div>
+                                <h4 class="text-lg font-bold text-slate-800 flex-1">Entrance Assessment</h4>
+                                <span class="iconify text-brandOrange transition-transform duration-300 step-icon" data-icon="heroicons:chevron-down" data-width="20"></span>
+                            </div>
+                            <div class="step-modal-content bg-slate-50 px-4 pb-4 border-t border-slate-100">
+                                <p class="text-slate-600 font-medium text-sm">A brief aptitude test and a short student interaction will be conducted to understand the student's learning level.</p>
+                            </div>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="glass rounded-xl overflow-hidden bg-white cursor-pointer admission-step group border border-slate-200" onclick="toggleStep(this)">
+                            <div class="flex items-center p-4">
+                                <div class="w-10 h-10 rounded-full bg-orange-100 text-brandOrange font-bold flex items-center justify-center mr-4 group-hover:bg-brandOrange group-hover:text-white transition-colors">4</div>
+                                <h4 class="text-lg font-bold text-slate-800 flex-1">Confirmation & Fee</h4>
+                                <span class="iconify text-brandOrange transition-transform duration-300 step-icon" data-icon="heroicons:chevron-down" data-width="20"></span>
+                            </div>
+                            <div class="step-modal-content bg-slate-50 px-4 pb-4 border-t border-slate-100">
+                                <div class="text-slate-600 font-medium text-sm space-y-2">
+                                    <p class="font-bold text-brandOrange">Admission Fee: ₹5000 (One time)</p>
+                                    <p>Monthly Tuition Fee:</p>
+                                    <ul class="list-disc pl-5">
+                                        <li>Class 1 to 5: ₹1500/month</li>
+                                        <li>Class 6 to 10: ₹2000/month</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="bg-white rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-slate-100 fade-in-up" style="transition-delay: 200ms;">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-6">Quick Inquiry</h3>
+                    <form id="admissionForm" class="space-y-4" onsubmit="handleAdmissionSubmit(event)">
+                        <input type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 focus:outline-none focus:border-brandOrange font-medium" placeholder="Student Name">
+                        <input type="tel" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 focus:outline-none focus:border-brandOrange font-medium" placeholder="Phone Number">
+                        <button type="submit" class="w-full bg-brandOrange hover:bg-orange-600 text-white font-bold py-3 rounded-xl transition-all shadow-md">Submit Inquiry</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Facilities / Faculties Section -->
+    <section id="facilities" class="py-20 px-4 max-w-7xl mx-auto">
+        <div class="flex flex-col items-center mb-12 fade-in-up">
+            <span class="bg-orange-100 text-brandOrange border border-orange-200 px-4 py-1.5 rounded-full text-sm font-bold tracking-wide uppercase mb-4">Infrastructure</span>
+            <h2 class="text-3xl md:text-5xl font-bold text-slate-800 text-center">Our Facilities & Teachers</h2>
+        </div>
+
+        <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+            <!-- Facility Cards with Photo & Teacher -->
+            <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-100 hover:shadow-lg transition-shadow fade-in-up group">
+                <div class="h-48 overflow-hidden relative">
+                    <img src="images/gallery_library.png" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent flex items-end p-4">
+                        <h3 class="font-bold text-xl text-white">Science Laboratory</h3>
+                    </div>
+                </div>
+                <div class="p-4 flex items-center gap-3 bg-slate-50 border-t border-slate-100">
+                    <div class="w-10 h-10 rounded-full bg-orange-100 text-brandOrange flex items-center justify-center shadow-sm">
+                        <span class="iconify" data-icon="heroicons:user" data-width="20"></span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">Mr. R. Sharma</p>
+                        <p class="text-xs text-brandOrange font-bold uppercase">Science Teacher</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-100 hover:shadow-lg transition-shadow fade-in-up group" style="transition-delay: 100ms;">
+                <div class="h-48 overflow-hidden relative">
+                    <img src="images/gallery_library.png" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent flex items-end p-4">
+                        <h3 class="font-bold text-xl text-white">Smart Classrooms</h3>
+                    </div>
+                </div>
+                <div class="p-4 flex items-center gap-3 bg-slate-50 border-t border-slate-100">
+                    <div class="w-10 h-10 rounded-full bg-orange-100 text-brandOrange flex items-center justify-center shadow-sm">
+                        <span class="iconify" data-icon="heroicons:user" data-width="20"></span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">Ms. K. Gupta</p>
+                        <p class="text-xs text-brandOrange font-bold uppercase">Maths Teacher</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-100 hover:shadow-lg transition-shadow fade-in-up group" style="transition-delay: 200ms;">
+                <div class="h-48 overflow-hidden relative">
+                    <img src="images/gallery_sports.png" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent flex items-end p-4">
+                        <h3 class="font-bold text-xl text-white">Computer Lab</h3>
+                    </div>
+                </div>
+                <div class="p-4 flex items-center gap-3 bg-slate-50 border-t border-slate-100">
+                    <div class="w-10 h-10 rounded-full bg-orange-100 text-brandOrange flex items-center justify-center shadow-sm">
+                        <span class="iconify" data-icon="heroicons:user" data-width="20"></span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">Mr. V. Verma</p>
+                        <p class="text-xs text-brandOrange font-bold uppercase">Computer Teacher</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <!-- Recruitment Section -->
+    <section id="recruitment" class="py-20 px-4 bg-orange-50 border-y border-orange-100 relative">
+        <div class="max-w-4xl mx-auto text-center fade-in-up">
+            <span class="bg-white text-brandOrange border border-orange-200 px-4 py-1.5 rounded-full text-sm font-bold tracking-wide uppercase mb-4 inline-block">We Are Hiring</span>
+            <h2 class="text-3xl md:text-5xl font-bold text-slate-800 mb-6">Join Our Teaching Team</h2>
+            <p class="text-slate-600 text-lg mb-8 font-medium">We are always looking for passionate and qualified educators to join The Genius Academy. If you love teaching and want to make a difference, apply today!</p>
+            
+            <div class="bg-white rounded-2xl p-8 shadow-md border border-slate-100 text-left">
+                <h3 class="text-xl font-bold text-slate-800 mb-4">Current Openings</h3>
+                <ul class="space-y-3 mb-8">
+                    <li class="flex items-center gap-3 text-slate-600 font-medium"><span class="iconify text-brandOrange" data-icon="heroicons:check-circle-solid"></span> Mathematics Teacher (TGT)</li>
+                    <li class="flex items-center gap-3 text-slate-600 font-medium"><span class="iconify text-brandOrange" data-icon="heroicons:check-circle-solid"></span> Science Teacher (PGT)</li>
+                    <li class="flex items-center gap-3 text-slate-600 font-medium"><span class="iconify text-brandOrange" data-icon="heroicons:check-circle-solid"></span> Hostel Warden (Female)</li>
+                </ul>
+                <form class="space-y-4" onsubmit="event.preventDefault(); showToast('Application Sent Successfully!'); this.reset();">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <input type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 font-medium" placeholder="Full Name">
+                        <input type="tel" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 font-medium" placeholder="Phone Number">
+                    </div>
+                    <select class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 font-medium">
+                        <option>Select Position Applying For</option>
+                        <option>Mathematics Teacher (TGT)</option>
+                        <option>Science Teacher (PGT)</option>
+                        <option>Hostel Warden</option>
+                        <option>Other</option>
+                    </select>
+                    <button type="submit" class="w-full bg-brandOrange text-white font-bold py-3 rounded-xl shadow-md hover:bg-orange-600 transition-colors">Submit Application</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-20 px-4 bg-white border-y border-slate-100 relative">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex flex-col items-center mb-12 fade-in-up">
+                <h2 class="text-3xl font-bold text-slate-800 text-center">Photo Gallery</h2>
+            </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="galleryGrid">
+                <!-- 4 Photos Only - Add your Google Drive Links Below -->
+                
+                <div class="relative group aspect-square rounded-xl overflow-hidden cursor-pointer shadow-sm border border-slate-100" onclick="openLightbox('images/gallery_sports.png')">
+                    <img src="images/gallery_classroom.png" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-white/20 backdrop-blur-[2px] transition-colors duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg transform scale-50 group-hover:scale-100 transition-transform duration-300"><span class="iconify text-brandOrange" data-icon="heroicons:magnifying-glass-plus" data-width="24"></span></div>
+                    </div>
+                </div>
+
+                <div class="relative group aspect-square rounded-xl overflow-hidden cursor-pointer shadow-sm border border-slate-100" onclick="openLightbox('images/gallery_classroom.png')">
+                    <img src="images/gallery_hostel.png" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-white/20 backdrop-blur-[2px] transition-colors duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg transform scale-50 group-hover:scale-100 transition-transform duration-300"><span class="iconify text-brandOrange" data-icon="heroicons:magnifying-glass-plus" data-width="24"></span></div>
+                    </div>
+                </div>
+
+                <div class="relative group aspect-square rounded-xl overflow-hidden cursor-pointer shadow-sm border border-slate-100" onclick="openLightbox('images/gallery_hostel.png')">
+                    <img src="YOUR_GOOGLE_DRIVE_IMAGE_LINK_HERE" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-white/20 backdrop-blur-[2px] transition-colors duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg transform scale-50 group-hover:scale-100 transition-transform duration-300"><span class="iconify text-brandOrange" data-icon="heroicons:magnifying-glass-plus" data-width="24"></span></div>
+                    </div>
+                </div>
+
+                <div class="relative group aspect-square rounded-xl overflow-hidden cursor-pointer shadow-sm border border-slate-100" onclick="openLightbox('YOUR_GOOGLE_DRIVE_IMAGE_LINK_HERE')">
+                    <img src="YOUR_GOOGLE_DRIVE_IMAGE_LINK_HERE" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-white/20 backdrop-blur-[2px] transition-colors duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg transform scale-50 group-hover:scale-100 transition-transform duration-300"><span class="iconify text-brandOrange" data-icon="heroicons:magnifying-glass-plus" data-width="24"></span></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Parent Reviews Section -->
+    <section id="parents" class="py-20 px-4 bg-slate-50 border-y border-slate-200">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col items-center mb-12 fade-in-up">
+                <span class="bg-orange-100 text-brandOrange border border-orange-200 px-4 py-1.5 rounded-full text-sm font-bold tracking-wide uppercase mb-4">Testimonials</span>
+                <h2 class="text-3xl md:text-5xl font-bold text-slate-800 text-center">Parent Reviews</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-6 fade-in-up">
+                <!-- Review 1 -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 relative">
+                    <span class="iconify text-orange-100 absolute top-4 right-4" data-icon="heroicons:chat-bubble-left-quote-solid" data-width="60"></span>
+                    <div class="flex items-center gap-1 text-amber-400 mb-4">
+                        <span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span>
+                    </div>
+                    <p class="text-slate-600 font-medium mb-6 relative z-10">"The school has exceptional teachers. My son's math scores improved drastically after he started attending Genius Academy."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-500">R</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Rajeev Singh</h4>
+                            <p class="text-xs text-slate-500 font-medium">Father of Class 9 Student</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Review 2 -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 relative">
+                    <span class="iconify text-orange-100 absolute top-4 right-4" data-icon="heroicons:chat-bubble-left-quote-solid" data-width="60"></span>
+                    <div class="flex items-center gap-1 text-amber-400 mb-4">
+                        <span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span>
+                    </div>
+                    <p class="text-slate-600 font-medium mb-6 relative z-10">"The hostel facilities are extremely secure and the food is great. It truly feels like a home away from home for my daughter."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-500">M</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Meena Patel</h4>
+                            <p class="text-xs text-slate-500 font-medium">Mother of Class 10 Student</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Review 3 -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 relative">
+                    <span class="iconify text-orange-100 absolute top-4 right-4" data-icon="heroicons:chat-bubble-left-quote-solid" data-width="60"></span>
+                    <div class="flex items-center gap-1 text-amber-400 mb-4">
+                        <span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span><span class="iconify" data-icon="heroicons:star-solid"></span>
+                    </div>
+                    <p class="text-slate-600 font-medium mb-6 relative z-10">"The environment is highly disciplined yet supportive. The teachers really care about the overall development of the students."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-500">A</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Anil Sharma</h4>
+                            <p class="text-xs text-slate-500 font-medium">Father of Class 7 Student</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="pt-20 pb-10 px-4 max-w-7xl mx-auto">
+        <div class="grid md:grid-cols-2 gap-12 mb-16">
+            <div class="fade-in-up bg-white p-8 rounded-3xl shadow-lg border border-slate-100">
+                <h3 class="text-2xl font-bold mb-6 text-slate-800">Get In Touch</h3>
+                <form class="space-y-4" onsubmit="event.preventDefault(); showToast('Message Sent Successfully!'); this.reset();">
+                    <input type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 font-medium" placeholder="Your Name">
+                    <textarea required rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 resize-none font-medium" placeholder="Your Message"></textarea>
+                    <button type="submit" class="w-full bg-brandOrange text-white font-bold py-3 rounded-xl shadow-md">Send</button>
+                </form>
+            </div>
+            
+            <div class="fade-in-up md:pt-4">
+                <h3 class="text-2xl font-bold mb-6 text-slate-800">Contact Info</h3>
+                <div class="space-y-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0 text-brandOrange shadow-sm"><span class="iconify" data-icon="heroicons:map-pin-solid"></span></div>
+                        <div>
+                            <h4 class="text-slate-800 font-bold mb-1">Address</h4>
+                            <a href="https://maps.google.com/?q=The+Genius+Academy+%26+Hostel+Sehore,+Galla+Mandi+Rd,+saylo+chauraha,+Sehore,+Madhya+Pradesh+466001" target="_blank" class="text-brandOrange hover:underline text-sm font-medium">The Genius Academy & Hostel Sehore, Galla Mandi Rd, saylo chauraha, Sehore, Madhya Pradesh 466001</a>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0 text-brandOrange shadow-sm"><span class="iconify" data-icon="heroicons:phone-solid"></span></div>
+                        <div>
+                            <h4 class="text-slate-800 font-bold mb-1">Phone</h4>
+                            <p class="text-slate-600 text-sm font-medium">06269570682</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="border-t border-slate-200 pt-8 text-center text-sm text-slate-500 font-medium">
+            <p>&copy; 2025 The Genius Academy Sehore. All Rights Reserved.</p>
+        </div>
+    </section>
+
+    <!-- Lightbox Modal for Gallery -->
+    <div id="lightbox" class="fixed inset-0 bg-slate-900/95 z-[100] hidden items-center justify-center backdrop-blur-md opacity-0 transition-opacity duration-300">
+        <button id="closeLightbox" class="absolute top-6 right-6 text-white hover:text-brandOrange transition-colors z-10"><span class="iconify" data-icon="heroicons:x-mark" data-width="36"></span></button>
+        <img id="lightboxImg" src="" class="max-w-[90vw] max-h-[90vh] object-contain scale-95 transition-transform duration-300 rounded-lg shadow-2xl border border-white/10">
+    </div>
+
+    <!-- Toast -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[200] flex flex-col gap-3"></div>
+
+    <script>
+        // === LIGHTBOX ===
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+
+        function openLightbox(src) {
+            lightboxImg.src = src;
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+            setTimeout(() => { lightbox.classList.remove('opacity-0'); lightboxImg.classList.remove('scale-95'); lightboxImg.classList.add('scale-100'); }, 10);
+        }
+        document.getElementById('closeLightbox').addEventListener('click', () => {
+            lightbox.classList.add('opacity-0');
+            lightboxImg.classList.remove('scale-100'); lightboxImg.classList.add('scale-95');
+            setTimeout(() => { lightbox.classList.add('hidden'); lightbox.classList.remove('flex'); }, 300);
+        });
+
+        // === MOBILE MENU ===
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const closeMobileMenuBtn = document.getElementById('closeMobileMenuBtn');
+        const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+        const mobileMenuPanel = document.getElementById('mobileMenuPanel');
+        function openMobileMenu() {
+            mobileMenuOverlay.classList.remove('hidden');
+            setTimeout(() => { mobileMenuOverlay.classList.remove('opacity-0'); mobileMenuPanel.classList.remove('translate-x-full'); }, 10);
+        }
+        function closeMobileMenu() {
+            mobileMenuOverlay.classList.add('opacity-0'); mobileMenuPanel.classList.add('translate-x-full');
+            setTimeout(() => mobileMenuOverlay.classList.add('hidden'), 300);
+        }
+        if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMobileMenu);
+        if (closeMobileMenuBtn) closeMobileMenuBtn.addEventListener('click', closeMobileMenu);
+        if (mobileMenuOverlay) mobileMenuOverlay.addEventListener('click', closeMobileMenu);
+        document.querySelectorAll('.mobile-link').forEach(link => link.addEventListener('click', closeMobileMenu));
+
+        // === TOAST ===
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'glass bg-white text-slate-800 px-6 py-4 rounded-xl shadow-xl border-l-4 border-l-brandOrange flex items-center gap-3 transform translate-x-full transition-all duration-300 opacity-0 font-bold';
+            toast.innerHTML = '<span class="iconify text-brandOrange" data-icon="heroicons:check-circle-solid" data-width="24"></span><span>' + message + '</span>';
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-x-full', 'opacity-0'), 10);
+            setTimeout(() => { toast.classList.add('translate-x-full', 'opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+        function handleAdmissionSubmit(e) { e.preventDefault(); showToast("Inquiry Submitted!"); e.target.reset(); }
+
+        // === ADMISSION STEPS ===
+        function toggleStep(element) {
+            const content = element.querySelector('.step-modal-content');
+            const icon = element.querySelector('.step-icon');
+            const isOpen = content.classList.contains('open');
+            document.querySelectorAll('.step-modal-content').forEach(el => el.classList.remove('open'));
+            document.querySelectorAll('.step-icon').forEach(el => el.style.transform = 'rotate(0deg)');
+            document.querySelectorAll('.admission-step').forEach(el => el.classList.remove('border-brandOrange'));
+            if (!isOpen) { content.classList.add('open'); icon.style.transform = 'rotate(180deg)'; element.classList.add('border-brandOrange'); }
+        }
+
+        // === SCROLL ANIMATIONS ===
+        const countUp = (el) => {
+            const target = parseInt(el.getAttribute('data-target'));
+            let current = 0; const step = target / (2000 / 16);
+            const run = () => { current += step; if (current < target) { el.innerText = Math.ceil(current); requestAnimationFrame(run); } else { el.innerText = target; } };
+            run();
+        };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    const counters = entry.target.classList.contains('counter') ? [entry.target] : entry.target.querySelectorAll('.counter');
+                    counters.forEach(c => { if (!c.classList.contains('counted')) { countUp(c); c.classList.add('counted'); } });
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+        document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
